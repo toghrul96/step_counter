@@ -16,7 +16,10 @@ def analyze(path):
     if os.path.getsize(path) == 0:
         raise ValueError(f"File is empty: {path}")
 
-    t, ax, ay, az = load_phyphox(path)
+    try:
+        t, ax, ay, az = load_phyphox(path)
+    except UnicodeDecodeError:
+        raise ValueError(f"Not a text/CSV file: {path}")
     duration = t[-1] - t[0]
     if duration < C.MIN_DURATION_S:
         raise ValueError(f"Recording too short ({duration:.1f} s, need at least {C.MIN_DURATION_S} s)")
@@ -70,9 +73,13 @@ if __name__ == "__main__":
     except (FileNotFoundError, ValueError) as e:
         sys.exit(f"Error: {e}")
 
+    no_walk = r['steps'] == 0
+    spec  = "-" if no_walk else f"{r['cadence_spectrum']:.1f} steps/min"
+    peaks = "-" if no_walk else f"{r['cadence_peaks']:.1f} steps/min"
+
     print(f"Steps:               {r['steps']}")
-    print(f"Cadence (spectrum):  {r['cadence_spectrum']:.1f} steps/min")
-    print(f"Cadence (peaks):     {r['cadence_peaks']:.1f} steps/min")
+    print(f"Cadence (spectrum):  {spec}")
+    print(f"Cadence (peaks):     {peaks}")
     print(f"Duration:            {r['duration']:.1f} s")
     if a.true is not None and a.true > 0:
         print(f"Step error:          {100*(r['steps']-a.true)/a.true:+.1f} %")
