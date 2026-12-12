@@ -70,9 +70,13 @@ if __name__ == "__main__":
     except (FileNotFoundError, ValueError) as e:
         sys.exit(f"Error: {e}")
 
+    no_walk = r['steps'] == 0
+    spec  = "-" if no_walk else f"{r['cadence_spectrum']:.1f} steps/min"
+    peaks = "-" if no_walk else f"{r['cadence_peaks']:.1f} steps/min"
+
     print(f"Steps:               {r['steps']}")
-    print(f"Cadence (spectrum):  {r['cadence_spectrum']:.1f} steps/min")
-    print(f"Cadence (peaks):     {r['cadence_peaks']:.1f} steps/min")
+    print(f"Cadence (spectrum):  {spec}")
+    print(f"Cadence (peaks):     {peaks}")
     print(f"Duration:            {r['duration']:.1f} s")
     if a.true is not None and a.true > 0:
         print(f"Step error:          {100*(r['steps']-a.true)/a.true:+.1f} %")
