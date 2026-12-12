@@ -16,7 +16,10 @@ def analyze(path):
     if os.path.getsize(path) == 0:
         raise ValueError(f"File is empty: {path}")
 
-    t, ax, ay, az = load_phyphox(path)
+    try:
+        t, ax, ay, az = load_phyphox(path)
+    except UnicodeDecodeError:
+        raise ValueError(f"Not a text/CSV file: {path}")
     duration = t[-1] - t[0]
     if duration < C.MIN_DURATION_S:
         raise ValueError(f"Recording too short ({duration:.1f} s, need at least {C.MIN_DURATION_S} s)")
